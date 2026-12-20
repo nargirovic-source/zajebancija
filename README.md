@@ -1,16 +1,16 @@
 # Galerija – detektivska igra
 
-Multiplayer detektivska igra za trojicu, svako sa svog telefona. Čist HTML/CSS/JS + Firebase Realtime Database, hostovano na GitHub Pages.
+Detektivska igra za trojicu (Argir, Bukva, Lazar), svako sa svog telefona, rešava se uživo za stolom. Sve je u jednom fajlu: `index.html` (bez servera, bez baze).
 
-> ⚠️ `cases/galerija.js` sadrži priču, krivce i rešenja. Ako igraš – ne otvaraj ga.
+> ⚠️ `index.html` u sebi sadrži priču, krivce i rešenja. Ako igraš – ne čitaj izvorni kod.
 
-## Fajlovi
-- `index.html`, `style.css`, `app.js` – aplikacija (lobi, runde, glasanje, kraj)
-- `firebase-config.js` – Firebase podešavanja (javna web config vrednost)
-- `database.rules.json` – pravila za Realtime Database (nalepi u Firebase konzolu)
-- `cases/galerija.js` – sadržaj slučaja (SPOJLERI)
+## Kako se igra
+1. Jedan igrač otvori stranicu i pritisne **Nova partija** – dobije kod od 4 slova. Kod nasumično određuje krivca.
+2. Ostali pritisnu **Imam kod** i ukucaju isti kod.
+3. Svako otvori svoju stranu (Argir / Bukva / Lazar): tajna uloga + dokazi koji se otključavaju u 3 runde po 5 minuta.
+4. Posle runde 3 svi tajno glasaju na papiriću, pa jedan telefon otvori stranu **Rešenje**.
+
+## Ostalo
+- `manifest.webmanifest`, `sw.js`, `icons/` – PWA („Add to Home Screen”)
 - `tools/verify-case.mjs` – provera logike slučaja: `node tools/verify-case.mjs` (ispisuje samo OK/greške)
-- `manifest.webmanifest`, `sw.js`, `icons/` – PWA ("Add to Home Screen")
-
-## Lokalno testiranje
-`?emu=1` povezuje aplikaciju na lokalni Firebase emulator (port 9000), a `?runda=20` skraćuje rundu na 20 sekundi.
+- `?runda=20` u adresi skraćuje rundu na 20 sekundi (za testiranje)

@@ -1,6 +1,12 @@
 // Provera logike slučaja. Ispisuje samo OK / šifre grešaka, bez sadržaja slučaja.
 // Pokretanje: node tools/verify-case.mjs
-import { VARIANTS, PLAYERS, SUSPECTS, CULPRITS, OPENINGS } from '../cases/galerija.js';
+// Čita sadržaj slučaja iz index.html (između CASE-START i CASE-END).
+import { readFileSync } from 'node:fs';
+
+const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const src = html.slice(html.indexOf('/* CASE-START */'), html.indexOf('/* CASE-END */'));
+const mod = `${src}\nexport { VARIANTS, PLAYERS, SUSPECTS, CULPRITS, OPENINGS };`;
+const { VARIANTS, PLAYERS, SUSPECTS, CULPRITS, OPENINGS } = await import(`data:text/javascript;base64,${Buffer.from(mod).toString('base64')}`);
 
 const OPEN_KEYS = Object.keys(OPENINGS);
 let failed = false;
@@ -76,11 +82,14 @@ for (const c of CULPRITS) {
   // 6) Ako je krivac igrač: ključni dokazi protiv njega su kod drugih, ima tajni ekran.
   if (PLAYERS.includes(c)) {
     const own = facts(V.packets[c]);
-    if (own.some(f => f[0] === 'refute' || f[0] === 'after' || f[0] === 'before')) fail(n, 'ključni dokaz protiv krivca je kod njega');
+    if (own.some(f => ['refute', 'after', 'before', 'sensor'].includes(f[0]))) fail(n, 'ključni dokaz protiv krivca je kod njega');
     const others = PLAYERS.filter(q => q !== c).flatMap(q => facts(V.packets[q]));
     if (!others.some(f => f[0] === 'refute' && f[1] === c)) fail(n, 'drugi nemaju dokaz koji obara krivca');
     if (!V.culpritScreen) fail(n, 'nema tajnog ekrana');
-  } else if (V.culpritScreen) fail(n, 'NPC krivac ima tajni ekran');
+  } else {
+    if (V.culpritScreen) fail(n, 'NPC krivac ima tajni ekran');
+    if (!V.confession) fail(n, 'NPC krivac nema priznanje');
+  }
 
   if (!V.solution || V.solution.length < 2) fail(n, 'nema rešenja');
   if (!failed) console.log(`  ✓ varijanta ${n}: OK`);
