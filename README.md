@@ -31,4 +31,4 @@ A collection of 6 heist cases for 4–6 players, in English and Serbian, each wi
 - `private/` is in `.gitignore`: plaintext cases and the master passphrase never go into the repo.
 - `?round=30` in the URL shortens a round to 30 seconds, for testing.
 
-Status: case `bank` is ready; the other 5 are listed as "coming soon".
+Status: all 6 cases are ready (`bank`, `museum`, `jewelry`, `casino`, `train`, `wedding`). The app loads a case file only when that case is opened.

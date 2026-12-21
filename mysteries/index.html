@@ -443,6 +443,8 @@ h1, h2, h3 { margin: 0; }
   .print-page { page-break-after: always; break-after: page; margin: 0; padding: 0; box-shadow: none; }
   .print-page.cover { padding: 80mm 10mm; }
   .ev { break-inside: avoid; page-break-inside: avoid; transform: none !important; }
+  .print-page .ev { margin: 12px 0; }
+  .plan-svg { max-width: 105mm; max-height: 80mm; display: block; margin: 4px auto; }
   .ev-tag { background: #fff; }
   .role-card { color: #f3ead8 !important; }
   .role-card p, .role-card li, .role-card h3 { color: #f3ead8 !important; }
@@ -460,7 +462,6 @@ h1, h2, h3 { margin: 0; }
     <section id="screen-print" class="screen"></section>
   </div>
   <div id="toast" class="toast" hidden></div>
-  <script src="cases/bank.js"></script>
   <script>
 // ===== Velvet Alibi – kolekcija slučajeva =====
 const ROUND_MS = (Number(new URLSearchParams(location.search).get('round')) || 600) * 1000;
@@ -471,19 +472,19 @@ const CATALOG = [
   { id: 'bank', emoji: '🏦', ready: true,
     en: { title: 'The Centennial Gold', tag: 'Bank vault robbery', teaser: 'A bank\'s 100th birthday party. A kilogram of gold on a velvet pedestal. One toast, four minutes, and an empty vault.' },
     sr: { title: 'Stogodišnje zlato', tag: 'Pljačka bankarskog trezora', teaser: 'Proslava 100. rođendana banke. Kilogram zlata na postolju od somota. Jedna zdravica, četiri minuta i prazan trezor.' } },
-  { id: 'museum', emoji: '🖼️', ready: false,
+  { id: 'museum', emoji: '🖼️', ready: true,
     en: { title: 'The Midnight Masterpiece', tag: 'Museum painting heist', teaser: 'Museum Night, a famous painting, and a frame that is suddenly very, very empty.' },
     sr: { title: 'Ponoćno remek-delo', tag: 'Krađa slike iz muzeja', teaser: 'Noć muzeja, čuvena slika i ram koji je odjednom veoma, veoma prazan.' } },
-  { id: 'jewelry', emoji: '💎', ready: false,
+  { id: 'jewelry', emoji: '💎', ready: true,
     en: { title: 'Diamonds at Closing Time', tag: 'Jewellery store break-in', teaser: 'Ten minutes before closing, a diamond necklace leaves the display case – and nobody leaves the store.' },
     sr: { title: 'Dijamanti pred zatvaranje', tag: 'Provala u zlataru', teaser: 'Deset minuta pred zatvaranje, dijamantska ogrlica napušta vitrinu – a niko ne napušta radnju.' } },
-  { id: 'casino', emoji: '🎰', ready: false,
+  { id: 'casino', emoji: '🎰', ready: true,
     en: { title: 'The Last Chip', tag: 'Casino chip theft', teaser: 'A high-roller tournament, a tray of gold chips, and a dealer who swears she never blinked.' },
     sr: { title: 'Poslednji žeton', tag: 'Krađa žetona u kazinu', teaser: 'Turnir velikih igrača, poslužavnik zlatnih žetona i krupijerka koja se kune da nije trepnula.' } },
-  { id: 'train', emoji: '🚂', ready: false,
+  { id: 'train', emoji: '🚂', ready: true,
     en: { title: 'Night Train to Vienna', tag: 'Luxury train robbery', teaser: 'A sleeper train, a locked safe in the dining car, and six passengers who all "slept like babies".' },
     sr: { title: 'Noćni voz za Beč', tag: 'Pljačka u luksuznom vozu', teaser: 'Spavaća kola, zaključan sef u vagon-restoranu i šest putnika koji su svi „spavali kao bebe”.' } },
-  { id: 'wedding', emoji: '🏆', ready: false,
+  { id: 'wedding', emoji: '🏆', ready: true,
     en: { title: 'The Missing Wedding Cup', tag: 'Stolen trophy at a fancy wedding', teaser: 'The family\'s silver cup goes missing between the first dance and the cake. The best man has questions.' },
     sr: { title: 'Nestali svadbeni pehar', tag: 'Ukraden pehar na otmenoj svadbi', teaser: 'Porodični srebrni pehar nestaje između prvog plesa i torte. Kum ima pitanja.' } },
 ];
@@ -569,7 +570,16 @@ let currentView = 'home';
 const te = new TextEncoder();
 const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const normCode = (s) => String(s).toUpperCase().replace(/[^A-Z0-9]/g, '');
+function loadSealed(id) {
+  if (window.SEALED_CASES?.[id]) return Promise.resolve();
+  return new Promise((res, rej) => {
+    const sc = document.createElement('script');
+    sc.src = `cases/${id}.js`; sc.onload = res; sc.onerror = () => rej(new Error('missing'));
+    document.head.appendChild(sc);
+  });
+}
 async function unlockCase(id, code) {
+  await loadSealed(id);
   const S = window.SEALED_CASES?.[id];
   if (!S) throw new Error('missing');
   if (!crypto?.subtle) throw new Error('insecure');
@@ -947,7 +957,7 @@ const PRINT = {
       'Choose who plays whom. Characters marked CORE are always played. With 5 players, the 5th player is the first OPTIONAL character; with 6 players, both are played.',
       'Optional characters that nobody plays become the CASE FILE: at the start of each round, the host reads their envelope for that round aloud to everyone.',
       'Start: give every player their CHARACTER envelope. Everyone reads their role card in secret. One of them is the culprit – only they know.',
-      'Read "The case" aloud (Arthur\'s message and the verified facts).',
+      'Read "The case" aloud (the opening message and the verified facts).',
       'Round 1: everyone opens their ROUND 1 envelope. Talk for 10 minutes. Then round 2, then round 3.',
       'Vote: everyone writes the name of the person they accuse on a slip of paper. Reveal at the same time. Most votes = accused. Tie? Revote between the tied. Still tied? The culprit escapes.',
       'Open the SOLUTION envelope and read it aloud. The innocent win if they caught the culprit; the culprit wins if they got away.',
@@ -962,7 +972,7 @@ const PRINT = {
       'Odredite ko koga igra. Likovi označeni sa OSNOVNI uvek se igraju. Sa 5 igrača, peti igra prvi DODATNI lik; sa 6 igrača igraju se oba.',
       'Dodatni likovi koje niko ne igra postaju DOSIJE: na početku svake runde domaćin naglas čita njihovu kovertu za tu rundu.',
       'Početak: svako dobije kovertu svog LIKA i tajno pročita svoju kartu uloge. Jedan od njih je krivac – samo on to zna.',
-      'Pročitajte naglas „Slučaj” (Arturovu poruku i proverene činjenice).',
+      'Pročitajte naglas „Slučaj” (uvodnu poruku i proverene činjenice).',
       'Runda 1: svi otvore kovertu RUNDA 1. Pričate 10 minuta. Zatim runda 2, pa runda 3.',
       'Glasanje: svako napiše na papirić ime onoga koga optužuje. Otkrivate u isto vreme. Najviše glasova = optužen. Nerešeno? Ponovo glasate između izjednačenih. Opet nerešeno? Krivac se izvukao.',
       'Otvorite kovertu REŠENJE i pročitajte je naglas. Nevini pobeđuju ako su uhvatili krivca; krivac pobeđuje ako se izvukao.',
